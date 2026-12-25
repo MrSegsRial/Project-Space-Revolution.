@@ -1,3 +1,4 @@
+local A=require("scripts.manual")
 local Panel=require("scripts.panel")
 local C=require("scripts.config")
 local W=require("scripts.weapons")
@@ -56,11 +57,15 @@ end
 function G.click(event)
   local p=game.get_player(event.player_index)
   local el=event.element;if not p or not valid(el) then return end
+  if el.name=="sr_release" then A.release(p.index);return end
   if el.name=="sr_close" then G.close(p);return end
   local e=storage.sr_panels[p.index]
   if not valid(e) or e.force~=p.force then return end
   local s=storage.sr_weapons[e.unit_number]
   local frame=p.gui.screen.sr_panel
+  if s and frame and frame.console and el==frame.console.sr_manual then
+    G.close(p);A.enter(p,s);return
+  end
   if s and frame and frame.console and el.enabled and
     (el.parent==frame.console.power or el.parent==frame.console.aux) then
     Panel.click(frame.console,s,p,el.name)

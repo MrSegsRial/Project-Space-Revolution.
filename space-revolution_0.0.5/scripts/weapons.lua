@@ -24,7 +24,7 @@ local F=require("scripts.effects")
 local function enemy_forces(e)
   local f={}
   for _,other in pairs(game.forces) do
-    if other.index~=e.force.index and other.name~="neutral" and
+    if other.index~=e.force.index and other.name~="neutral" and other.name~="player" and #other.players==0 and
        not e.force.get_friend(other) and not e.force.get_cease_fire(other) then
       f[#f+1]=other
     end
@@ -33,7 +33,7 @@ local function enemy_forces(e)
 end
 local function is_target(e,t)
   return valid(t) and t.surface==e.surface and t.health and t.destructible and t.force.index~=e.force.index and
-    t.force.name~="neutral" and not e.force.get_friend(t.force) and not e.force.get_cease_fire(t.force)
+    t.force.name~="neutral" and t.force.name~="player" and #t.force.players==0 and not e.force.get_friend(t.force) and not e.force.get_cease_fire(t.force)
 end
 local function distance2(a,b)
   return (a.x-b.x)^2+(a.y-b.y)^2
@@ -98,22 +98,67 @@ local function beam_endpoints(s,w)
   local endpoint=M.point(e.position,s.heading,w.range)
   return muzzle,endpoint
 end
+-- Trees and crops can belong to the neutral force even when planted by a player.
+local function location(e)
+  return e.surface.index.."/"..e.position.x.."/"..e.position.y
+end
+function W.protect(e)
+  if valid(e) and e.force.name=="neutral" and e.health then
+    local id=script.register_on_object_destroyed(e)
+    local key=location(e)
+    storage.sr_placed[key]=e
+    storage.sr_registrations[id]=key
+  end
+end
+function W.forget(event)
+  local id=event.registration_number
+  local key=storage.sr_registrations[id]
+  if key then
+    if not valid(storage.sr_placed[key]) then storage.sr_placed[key]=nil end
+    storage.sr_registrations[id]=nil
+  end
+end
+local function protected(t)
+  return t.name=="tree-plant" or t.prototype.has_flag("player-creation")
+    or (t.is_entity_with_owner and t.last_user) or storage.sr_placed[location(t)]==t
+end
 local function damage(s,w)
   local e=s.entity
   local a,b=beam_endpoints(s,w)
   local half=w.width/2
   local forces=enemy_forces(e)
-  if #forces==0 then return end
-  local area={{math.min(a.x,b.x)-half,math.min(a.y,b.y)-half},{math.max(a.x,b.x)+half,math.max(a.y,b.y)+half}}
-  for _,t in pairs(e.surface.find_entities_filtered{area=area,force=forces}) do
-    if is_target(e,t) and M.in_beam(t.position,a,b,w.width) then
-      t.damage(w.dps*C.damage_interval/60,e.force,"laser",e)
+  -- Neutral scenery is collateral only. Never acquire it as a target.
+  forces[#forces+1]=game.forces.neutral
+  local dx,dy=b.x-a.x,b.y-a.y
+  local steps=math.ceil(math.min(math.abs(dx),math.abs(dy))/32)+1
+  local seen={}
+  for j=1,steps do
+    local x,y=a.x+dx*(j-1)/steps,a.y+dy*(j-1)/steps
+    local u,v=a.x+dx*j/steps,a.y+dy*j/steps
+    local area={{math.min(x,u)-half,math.min(y,v)-half},{math.max(x,u)+half,math.max(y,v)+half}}
+    for _,t in pairs(e.surface.find_entities_filtered{area=area,force=forces}) do
+      if valid(t) and M.in_beam(t.position,a,b,w.width) then
+        if t.force.name=="neutral" then
+          if t.type=="cliff" then
+            t.destroy{do_cliff_correction=true,raise_destroy=true}
+          elseif t.health and t.destructible and t.type~="character" and t.type~="resource"
+            and not protected(t) then
+            t.die(e.force,e)
+          end
+        elseif is_target(e,t) then
+          local key=t.unit_number or t
+          if not seen[key] then
+            seen[key]=true
+            t.damage(w.dps*C.damage_interval/60,e.force,"laser",e)
+          end
+        end
+      end
     end
   end
 end
 local function track(s,w,tick)
   local e=s.entity
-  local next_heading,aimed=M.turn(s.heading,M.heading(e.position,s.target.position),
+  local next_heading,aimed=M.turn(s.heading,s.aim or M.heading(e.position,s.target.position),
     w.rotation/21600*(s.phase=="firing" and .28 or 1))
   if next_heading~=s.heading then
     if tick>=(s.motor_until or 0) then
@@ -135,16 +180,20 @@ function W.step(s,tick)
   local scan=(tick+id)%C.target_interval==0
 
   if s.phase=="cooldown" then
-    if tick<s.deadline then return true end
+    if tick<s.deadline then
+      if s.aim then track(s,w,tick) end
+      return true
+    end
     s.phase="idle"
   end
   if s.target and (not is_target(e,s.target) or distance2(e.position,s.target.position)>w.range^2) then s.target=nil end
   if s.phase=="idle" then
     if not s.enabled or e.energy<=0 then return true end
-    if scan and not s.target then s.target=acquire(e,w) end
-    if s.target then
+    if not s.operator and scan and not s.target then s.target=acquire(e,w) end
+    if s.aim or s.target then
       local aimed=track(s,w,tick)
-      if aimed and e.energy>=C.energy(w)*.9999 then
+      if aimed and (not s.operator or s.request) and e.energy>=C.energy(w)*.9999 then
+        s.request=nil
         e.energy=math.max(0,e.energy-C.energy(w))
         if s.warning_pending and w.size==15 then sound(e,"sr-warning");s.warning_until=tick+626 end
         s.warning_pending=false
@@ -153,8 +202,8 @@ function W.step(s,tick)
       end
     end
   elseif s.phase=="startup" or s.phase=="charging" or s.phase=="firing" then
-    if scan and not s.target then s.target=acquire(e,w) end
-    if s.target then track(s,w,tick) end
+    if not s.operator and scan and not s.target then s.target=acquire(e,w) end
+    if s.aim or s.target then track(s,w,tick) end
     if s.phase=="startup" then start_charge(s,w,tick) end
     if s.phase=="charging" and tick>=s.deadline then
       s.phase="firing";s.deadline=tick+w.fire;s.fire_started=tick

@@ -75,13 +75,13 @@ local function filaments(e,a,b,c,d,t,life,detail)
   end
   -- Travelling waves. Twin helices wrap the rails, plasma branches crawl on tier III.
   local n=math.ceil(length/(detail==2 and 1.35 or 2.4))
-  for strand=1,(d==2 and 1 or d==4 and 2 or 3) do
+  for strand=1,(d==4 and 1 or d==8 and 2 or 3) do
     local prev=a
     for j=1,n do
       local f=j/n
       local phase=f*length*.48-t*.19+strand*math.pi
       local wobble=math.sin(phase)
-      if d~=4 then wobble=wobble+.64*math.sin(j*73.2+t*.69+strand*4) end
+      if d~=8 then wobble=wobble+.64*math.sin(j*73.2+t*.69+strand*4) end
       local h=d*.31*wobble*math.min(1,f*20,(1-f)*20)
       local q=point(f,h)
       line(e,prev,q,tint(c,.51),d*4,life)
@@ -124,10 +124,21 @@ function F.active(s,w,tick)
   if not firing then return end
   local angle=(M.heading(a,b)-.25)%1
   for j=7,1,-1 do
-    line(e,a,b,tint(c,.033+1.1/(j*j)),d*(8+j*6)*pulse,life)
+    line(e,a,b,tint(c,.033+1.1/(j*j)),d*(16+j*6)*(.85+.15*pulse),life)
   end
   halo(e,b,c,d*.85,life)
   if detail>0 then filaments(e,a,b,c,d,elapsed,life,detail) end
+  -- A compression front travels down the barrel axis, followed by an expanding impact ring.
+  if w.size==15 then
+    local u=(elapsed%42)/42
+    local front={x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u}
+    halo(e,front,c,d*(.5+.42*math.sin(u*math.pi)),life)
+    for j=0,2 do
+      local r=((elapsed+j*16)%48)/48
+      rendering.draw_circle{surface=e.surface,target=b,radius=d*(.3+1.55*r),filled=false,
+        width=4+12*(1-r),color=tint(c,.8*(1-r)),time_to_live=life}
+    end
+  end
   -- Radial ejecta at the impact, independently phased by particle.
   for k=1,8+detail*8 do
     local u=(elapsed/24+k*.381966)%1
@@ -138,10 +149,10 @@ function F.active(s,w,tick)
   if w.size==9 then
     for _,side in ipairs({-.25,.25}) do
       local heading=angle+.25+side
-      line(e,M.point(a,heading,.71),M.point(b,heading,.71),white,7,life)
+      line(e,M.point(a,heading,1.35),M.point(b,heading,1.35),white,16,life)
     end
   else
-    line(e,a,b,white,d*(w.size==15 and 7 or 4),life)
+    line(e,a,b,white,d*(w.size==15 and 10 or 7),life)
   end
   if detail==2 and elapsed%6==0 then
     local p=M.point(a,s.heading,4*d)

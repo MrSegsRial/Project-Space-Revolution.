@@ -74,6 +74,8 @@ function P.build(frame,e)
   local aux=row(body,"aux")
   button(aux,"sr_warn","Play warning","Play the full siren for you and nearby players. Does not fire.")
   button(aux,"sr_drain","Drain buffer","Click twice to discard stored energy. Grid charging resumes immediately.","red_button")
+  local manual=body.add{type="button",name="sr_manual",caption="Manual control",tooltip="Lock camera to cannon. Aim with [control=sr-point]. Fire with [control=sr-aim]. Exit with [control=sr-leave]."}
+  manual.style.horizontally_stretchable=true
   label(body,"","hint")
 end
 function P.update(body,e,s)
@@ -90,6 +92,8 @@ function P.update(body,e,s)
   body.cycle.sr_state.caption=duration and s.phase:upper() or (not s.enabled and "STANDBY" or fraction<.9999 and "RECHARGING" or "READY")
   body.cycle.remaining.caption=duration and string.format("%.1f s remaining",left/60) or "Automatic targeting"
   body.progress.value=duration and math.max(0,1-left/duration) or 0
+  body.sr_manual.caption=s.operator and "Manual control active" or "Take manual control"
+  body.sr_manual.enabled=s.enabled and not s.operator
   body.power.sr_toggle.caption=s.enabled and "Disable" or "Enable"
   body.power.sr_toggle.enabled=not locked
   body.power.sr_restart.enabled=not locked

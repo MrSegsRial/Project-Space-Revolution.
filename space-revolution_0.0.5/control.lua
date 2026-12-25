@@ -1,7 +1,11 @@
+local A=require("scripts.manual")
 local C=require("scripts.config")
 local W=require("scripts.weapons")
 local G=require("scripts.gui")
 local function init()
+  storage.sr_placed=storage.sr_placed or {}
+  storage.sr_registrations=storage.sr_registrations or {}
+  storage.sr_operators=storage.sr_operators or {}
   storage.sr_weapons=storage.sr_weapons or {}
   storage.sr_panels=storage.sr_panels or {}
 end
@@ -15,12 +19,15 @@ end
 script.on_init(index_world)
 script.on_configuration_changed(index_world)
 local function built(event)
-  W.register(event.destination or event.entity)
+  local e=event.destination or event.entity
+  if event.player_index or event.robot then W.protect(e) end
+  W.register(e)
 end
 for _,name in ipairs({"on_built_entity","on_robot_built_entity","script_raised_built","script_raised_revive","on_space_platform_built_entity","on_entity_cloned"}) do
   if defines.events[name] then script.on_event(defines.events[name],built) end
 end
 script.on_event(defines.events.on_tick,function(event)
+  A.tick(event.tick)
   W.tick(event.tick)
   if event.tick%6==0 then G.refresh() end
 end)
@@ -38,6 +45,7 @@ script.on_event(defines.events.on_gui_closed,function(event)
   end
 end)
 script.on_event(defines.events.on_player_left_game,function(event)
+  A.release(event.player_index)
   local p=game.get_player(event.player_index);if p then G.close(p) end
 end)
 script.on_event("sr-inspect-cannon",function(event)
@@ -46,3 +54,13 @@ script.on_event("sr-inspect-cannon",function(event)
     G.open(p,p.selected)
   end
 end)
+script.on_event("sr-aim",function(event)
+  A.aim(game.get_player(event.player_index),event.cursor_position)
+end)
+script.on_event("sr-leave",function(event) A.release(event.player_index) end)
+script.on_event(defines.events.on_pre_player_removed,function(event) A.release(event.player_index) end)
+script.on_event("sr-point",function(event)
+  A.aim(game.get_player(event.player_index),event.cursor_position,true)
+end)
+script.on_event(defines.events.on_tower_planted_seed,function(event) W.protect(event.plant) end)
+script.on_event(defines.events.on_object_destroyed,W.forget)

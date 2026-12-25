@@ -3,7 +3,7 @@ import numpy as np, os
 from pathlib import Path
 src=Path(__file__).resolve().parent
 raw=Path(os.environ.get("RAW","/tmp/raw"))
-out=src.parent/'space-revolution_0.0.4/graphics'
+out=src.parent/'space-revolution_0.0.5/graphics'
 out.mkdir(exist_ok=True,parents=True)
 rng=np.random.default_rng(21028)
 def mask(alpha,rgb):

@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.5
+  Features:
+    - Take manual control with a locked remote camera, aim guides, steering and a gunner display.
+    - Beams clear natural obstacles including trees, rocks and cliffs. Player forces remain protected.
+    - Added traveling compression waves and expanding impact rings to Mass Destruction.
+  Changes:
+    - Raised ranges to 80, 160 and 400 tiles and damage widths to 4, 8 and 14 tiles.
+    - Raised laser DPS to 5000, 30000 and 250000. Increased Tier III traverse and firing turn speed by 10%.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.4
   Features:
     - Click a cannon or use Ctrl+O for a tier-colored console with live buffer, phase timer and specifications.
