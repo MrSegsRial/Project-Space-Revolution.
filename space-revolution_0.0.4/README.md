@@ -1,6 +1,16 @@
-# Space Revolution 0.0.3 · Weapons of Annihilation
+# Space Revolution 0.0.4 · Weapons of Annihilation
 
-Keep space-revolution_0.0.3.zip intact in your Factorio mods folder. Use Factorio 2.1 with Space Age enabled. Back up existing worlds before upgrading. Everyone in a multiplayer session needs the same version.
+Keep space-revolution_0.0.4.zip intact in your Factorio mods folder. Use Factorio 2.1 with Space Age enabled. Back up existing worlds before upgrading. Everyone in a multiplayer session needs the same version.
+
+### Cannon controls
+
+Click a cannon with an empty cursor or hover and press **Ctrl+O**. The panel shows live buffer capacity, cycle progress, aiming speeds and weapon specs. It refreshes ten times per game second.
+
+* **Play warning** sounds the full siren for the operator and nearby players. It costs no energy and does not fire.
+* **Restart** enables targeting and drops the old target. Mass Destruction re-arms its startup warning. Restart preserves recovery time.
+* **Drain buffer** discards this cannon's stored energy after a second click within three seconds. The grid can immediately recharge it. Restart, drain and disable lock during charging and firing.
+
+Factorio sound priority runs from 0 (highest) to 255. Warning and fire use 0, charge uses 1, and motors and shutdown use 16. The engine can replace lower-priority sounds when channels are full. Equally important simultaneous sounds can still compete.
 
 Research Age of Steel, then unlock the three weapons in order. Hover over a cannon or industrial machine and press **Ctrl+O**. You can rebind this shortcut in Controls. The panel adjusts machine speed from 100% to 500% in 25-point increments. Each machine has one controller slot. At 200% it runs twice as fast and draws approximately four times the active power.
 

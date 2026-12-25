@@ -1,3 +1,4 @@
+local Panel=require("scripts.panel")
 local C=require("scripts.config")
 local W=require("scripts.weapons")
 local G={}
@@ -25,19 +26,13 @@ local function set_clock(e,percent)
 end
 local function update(p,e)
   local frame=p.gui.screen.sr_panel
-  if not valid(frame) or not valid(e) then G.close(p);return end
+  if not valid(frame) or not valid(e) or e.force~=p.force then G.close(p);return end
   if C.machines[e.name] then
     local m=C.machines[e.name];local percent=clock_of(e);local speed,power=C.clock(percent)
     frame.sr_value.caption=string.format("%d%%  |  Crafting speed %.2fx  |  Active power %.2f MW",percent,m.speed*speed,m.power*power/1000000)
   else
     local s=storage.sr_weapons[e.unit_number];if not s then G.close(p);return end
-    local w=C.weapons[e.name]
-    frame.sr_value.caption=string.format("%s | %s | %.1fs remaining",s.enabled and "ONLINE" or "OFFLINE",s.phase:upper(),math.max(0,(s.deadline-game.tick)/60))
-    frame.sr_energy.caption=string.format("Stored energy: %.2f / %.2f GJ",e.energy/1e9,C.energy(w)/1e9)
-    frame.sr_toggle.caption=s.enabled and "Disable" or "Enable"
-    local locked=s.phase=="charging" or s.phase=="firing" or s.phase=="startup"
-    frame.sr_toggle.enabled=not locked
-    frame.sr_restart.enabled=not locked
+    Panel.update(frame.console,e,s)
   end
 end
 function G.open(p,e)
@@ -47,15 +42,12 @@ function G.open(p,e)
   storage.sr_panels[p.index]=e
   local frame=p.gui.screen.add{type="frame",name="sr_panel",caption=e.localised_name,direction="vertical"}
   frame.auto_center=true
-  frame.add{type="label",name="sr_value",caption=""}
   if C.machines[e.name] then
+    frame.add{type="label",name="sr_value",caption=""}
     frame.add{type="slider",name="sr_clock",minimum_value=100,maximum_value=500,value=clock_of(e),value_step=25,discrete_slider=true,discrete_values=true}
     frame.add{type="label",caption="No wear. No maintenance. More electricity."}
   else
-    frame.add{type="label",name="sr_energy",caption=""}
-    frame.add{type="button",name="sr_toggle",caption="Disable"}
-    frame.add{type="button",name="sr_restart",caption=e.name=="sr-mass-destruction" and "Restart (re-arm startup warning)" or "Restart"}
-    frame.add{type="label",caption="Automatic hostile targeting • allied entities protected"}
+    Panel.build(frame,e)
   end
   frame.add{type="button",name="sr_close",caption="Close"}
   p.opened=frame
@@ -68,8 +60,12 @@ function G.click(event)
   local e=storage.sr_panels[p.index]
   if not valid(e) or e.force~=p.force then return end
   local s=storage.sr_weapons[e.unit_number]
-  if s and el.name=="sr_toggle" then W.toggle(s);update(p,e)
-  elseif s and el.name=="sr_restart" then W.restart(s);update(p,e) end
+  local frame=p.gui.screen.sr_panel
+  if s and frame and frame.console and el.enabled and
+    (el.parent==frame.console.power or el.parent==frame.console.aux) then
+    Panel.click(frame.console,s,p,el.name)
+    update(p,e)
+  end
 end
 function G.slider(event)
   local p=game.get_player(event.player_index)

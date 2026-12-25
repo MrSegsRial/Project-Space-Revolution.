@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.4
+  Features:
+    - Click a cannon or use Ctrl+O for a tier-colored console with live buffer, phase timer and specifications.
+    - Play the warning from any cannon, restart targeting or drain stored energy with confirmation.
+  Changes:
+    - Give warnings and beam fire the highest sound priority, followed by charging and mechanical effects.
+    - Restart discards the last target while preserving recovery time.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.3
   Changes:
     - Replaced beam and flare textures with live layered lines, moving filaments, arcs and impact sparks.

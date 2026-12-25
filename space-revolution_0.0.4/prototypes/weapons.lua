@@ -24,7 +24,7 @@ for i,name in ipairs(names) do
   end
   do
     for _,suffix in ipairs({"-rotate","-shutdown"}) do
-      data:extend{{type="sound",name=name..suffix,filename=root.."sound/"..short..suffix..".ogg",
+      data:extend{{type="sound",priority=16,name=name..suffix,filename=root.."sound/"..short..suffix..".ogg",
         volume=suffix=="-rotate" and .31 or (i==3 and .24 or .72)}}
     end
   end
@@ -46,12 +46,12 @@ for i,name in ipairs(names) do
      effects={{type="unlock-recipe",recipe=name}},
      unit={count=250*i,time=30,ingredients={{"automation-science-pack",1},{"logistic-science-pack",1},{"chemical-science-pack",1},{"military-science-pack",1}}},
      order="z[sr]-weapon-"..i},
-    {type="sound",name=name.."-charge",filename=root.."sound/"..short.."-charge.ogg",volume=.85},
-    {type="sound",name=name.."-fire",filename=root.."sound/"..short.."-fire.ogg",volume=1}
+    {type="sound",priority=1,name=name.."-charge",filename=root.."sound/"..short.."-charge.ogg",volume=.85},
+    {type="sound",priority=0,name=name.."-fire",filename=root.."sound/"..short.."-fire.ogg",volume=1}
   }
 end
 data:extend{
-  {type="sound",name="sr-warning",filename=root.."sound/railgun-warning.ogg",volume=.85},
+  {type="sound",priority=0,name="sr-warning",filename=root.."sound/railgun-warning.ogg",volume=.85},
 }
 local function fx(id,w,h)
   data:extend{{type="sprite",name="sr-"..id,filename=root.."graphics/"..id..".png",
@@ -59,5 +59,5 @@ local function fx(id,w,h)
 end
 fx("scorch",128,128)
 for i=0,18 do
-  data:extend{{type="sound",name="sr-sustain-"..i,filename=root.."sound/sustain-"..i..".ogg",volume=1}}
+  data:extend{{type="sound",priority=0,name="sr-sustain-"..i,filename=root.."sound/sustain-"..i..".ogg",volume=1}}
 end

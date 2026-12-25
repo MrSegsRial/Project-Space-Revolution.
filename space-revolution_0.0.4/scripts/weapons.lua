@@ -2,11 +2,13 @@ local C=require("scripts.config")
 local M=require("scripts.beam_math")
 local W={}
 local function valid(o) return o and o.valid end
-local function sound(e,path)
+local function sound(e,path,operator)
   if path=="sr-warning" or path:find("^sr%-sustain") then
     -- Keep the sound audible while following the beam in remote view.
     for _,player in pairs(game.connected_players) do
-      if player.surface==e.surface then
+      if player==operator then
+        player.play_sound{path=path}
+      elseif player.surface==e.surface then
         local dx,dy=player.position.x-e.position.x,player.position.y-e.position.y
         local dist=math.sqrt(dx*dx+dy*dy)
         if dist<300 then
@@ -66,10 +68,20 @@ function W.register(e)
   storage.sr_weapons[e.unit_number]=s
   F.pose(s,C.weapons[e.name])
 end
+function W.warn(s,operator)
+  if (s.warning_until or 0)>game.tick then return end
+  sound(s.entity,"sr-warning",operator)
+  s.warning_until=game.tick+626
+end
+function W.drain(s)
+  if s.phase~="idle" and s.phase~="cooldown" then return end
+  s.entity.energy=0
+end
 function W.restart(s)
   -- Do not cut a one-shot sound in the middle: Factorio positional sound is not stoppable here.
   if s.phase=="charging" or s.phase=="firing" or s.phase=="startup" then return false end
   s.enabled=true;s.warning_pending=true
+  s.target=nil
   -- Preserve a running cooldown so restart cannot bypass the 45-second recovery.
   if s.phase~="cooldown" then s.phase="idle" end
   return true
@@ -134,7 +146,7 @@ function W.step(s,tick)
       local aimed=track(s,w,tick)
       if aimed and e.energy>=C.energy(w)*.9999 then
         e.energy=math.max(0,e.energy-C.energy(w))
-        if s.warning_pending and w.size==15 then sound(e,"sr-warning") end
+        if s.warning_pending and w.size==15 then sound(e,"sr-warning");s.warning_until=tick+626 end
         s.warning_pending=false
         start_charge(s,w,tick)
         F.active(s,w,tick)
@@ -151,7 +163,7 @@ function W.step(s,tick)
     if s.phase=="firing" and tick>=s.deadline then
       s.phase="cooldown";s.deadline=tick+w.cooldown
       F.stop(s,w)
-      if w.size==15 then sound(e,"sr-warning") end
+      if w.size==15 then sound(e,"sr-warning");s.warning_until=tick+626 end
       sound(e,e.name.."-shutdown")
     else
       F.active(s,w,tick)

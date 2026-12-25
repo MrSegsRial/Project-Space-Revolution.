@@ -35,6 +35,20 @@ local function check(t)
       gun.energy=C.energy(w)
       local a,b,friend=spawn("steel-chest",0,"enemy"),spawn("steel-chest",-6,"enemy"),spawn("steel-chest",4)
       local s=assert(storage.sr_weapons[gun.unit_number])
+      local player=assert(game.get_player(1))
+      G.open(player,gun)
+      local body=player.gui.screen.sr_panel.console
+      local function click(el) G.click{element=el,player_index=1} end
+      assert(body.buffer.value>.999)
+      click(body.aux.sr_warn)
+      assert(not body.aux.sr_warn.enabled and s.warning_until==game.tick+626)
+      click(body.power.sr_toggle);assert(not s.enabled)
+      click(body.power.sr_restart);assert(s.enabled and s.warning_pending)
+      click(body.aux.sr_drain);assert(gun.energy>0)
+      click(body.aux.sr_drain);assert(gun.energy==0 and body.buffer.value==0)
+      gun.energy=C.energy(w)
+      G.close(player)
+      log("PANEL PASS "..name)
       s.heading=.026
       storage.check[i]={gun=gun,a=a,b=b,friend=friend,hp=friend.health,s=s}
       if i==1 then
@@ -63,6 +77,11 @@ local function check(t)
     if q.phase~=s.phase then
       log("CHECK "..i.." "..s.phase.." "..t)
       if s.phase=="charging" then
+        local player=game.get_player(1)
+        G.open(player,q.gun)
+        local body=player.gui.screen.sr_panel.console
+        assert(not body.power.sr_restart.enabled and not body.aux.sr_drain.enabled)
+        G.close(player)
         q.charge=t
         assert(not W.restart(s))
       elseif s.phase=="firing" then
@@ -71,7 +90,13 @@ local function check(t)
       elseif s.phase=="cooldown" then
         assert(t-q.fire==w.fire and s.deadline==t+w.cooldown)
         assert(not q.a.valid and not q.b.valid and q.friend.valid and q.friend.health==q.hp)
-        assert(W.restart(s) and s.deadline==t+w.cooldown)
+        local player=game.get_player(1)
+        G.open(player,q.gun)
+        local button=player.gui.screen.sr_panel.console.power.sr_restart
+        assert(button.enabled)
+        G.click{element=button,player_index=1}
+        assert(s.phase=="cooldown" and s.deadline==t+w.cooldown and s.warning_pending)
+        G.close(player)
         q.cool=t
       elseif q.cool then
         assert(t-q.cool==w.cooldown)
