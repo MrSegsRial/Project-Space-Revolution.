@@ -1,0 +1,9 @@
+{
+  "name": "space-revolution",
+  "version": "0.0.3",
+  "title": "Project: Space Revolution",
+  "author": "Eren",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.0", "space-age >= 2.1.0"],
+  "description": "Weapons of Annihilation adds three piercing energy cannons to the Age of Steel industrial chain."
+}

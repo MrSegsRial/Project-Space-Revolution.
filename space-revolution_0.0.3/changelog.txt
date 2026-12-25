@@ -1,0 +1,25 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.0.3
+  Changes:
+    - Replaced beam and flare textures with live layered lines, moving filaments, arcs and impact sparks.
+    - Extended cooldowns to 8, 12 and 45 seconds. Mass Destruction plays the full warning after every discharge.
+  Bugfixes:
+    - Rescheduled Mass Destruction fire audio as overlapping, level-adjusted cues across all 19 seconds. Kept the supplied recordings intact.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.2
+  Features:
+    - Weapons of Annihilation targets Factorio 2.1 with Space Age.
+    - Added three Blender-built cannon assemblies with 64 views each, emissive masks and shadows.
+    - Added continuous layered beams, charging arcs, distortion, scorch marks and discharge smoke.
+    - Added LOW, HIGH and ULTRA map settings for visual effects.
+    - Replaced Thunderhawk and Point Breaker sounds and added motor and shutdown sounds for all tiers.
+    - Kept the original Mass Destruction charge, fire and warning recordings.
+  Changes:
+    - Reduced tracking speed during firing to 28 percent of aiming speed.
+    - Retain valid targets and stagger acquisition scans. Skip searches during cooldown and when unpowered.
+    - Preserved industrial machinery, material recipes and the 100 to 500 percent overclock controls.
+  Bugfixes:
+    - Converted industrial recipes to the Factorio 2.1 categories table.
+    - Removed the extra eleven-second startup delay and shared warnings from the first two tiers.
+    - Register pre-existing scenario cannons on initialization and resolve clone event destinations.
+    - Discard invalid and cross-surface targets. Extend damage coverage to the near edge of the weapon.
