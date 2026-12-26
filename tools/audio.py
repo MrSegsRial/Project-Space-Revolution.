@@ -2,7 +2,7 @@
 import numpy as np, subprocess
 from pathlib import Path
 from scipy.signal import butter,sosfilt
-out=Path(__file__).resolve().parent.parent/'space-revolution_0.0.5/sound'
+out=Path(__file__).resolve().parent.parent/'space-revolution_0.0.6/sound'
 rng=np.random.default_rng(733)
 sr=44100
 for i,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):

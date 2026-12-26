@@ -32,6 +32,7 @@ local function check(t)
       end
       local gun=spawn(name,20)
       local w=C.weapons[name]
+      assert(w.range==({96,224,512})[i] and w.width==({5,10,22})[i])
       gun.energy=C.energy(w)
       local a,b,friend=spawn("steel-chest",0,"enemy"),spawn("steel-chest",-6,"enemy"),spawn("steel-chest",4)
       local s=assert(storage.sr_weapons[gun.unit_number])
@@ -46,9 +47,22 @@ local function check(t)
       click(body.power.sr_restart);assert(s.enabled and s.warning_pending)
       click(body.aux.sr_drain);assert(gun.energy>0)
       click(body.aux.sr_drain);assert(gun.energy==0 and body.buffer.value==0)
+      assert(w.range==({96,224,512})[i] and w.width==({5,10,22})[i])
       gun.energy=C.energy(w)
       G.close(player)
       log("PANEL PASS "..name)
+      if i==3 then
+        -- Recreate saved 0.0.5 camera state, then run the upgrade handler.
+        player.gui.top.add{type="frame",name="sr_gunner"}
+        s.was_remote=player.controller_type==defines.controllers.remote
+        player.centered_on=gun
+        s.operator=player.index;s.aim=.46;s.request=true
+        storage.sr_operators={[player.index]=s}
+        index_world()
+        assert(not s.operator and not s.aim and not s.request and not player.gui.top.sr_gunner)
+        assert(player.centered_on~=gun and not storage.sr_operators)
+        log("MIGRATION PASS")
+      end
       s.heading=.026
       storage.check[i]={gun=gun,a=a,b=b,friend=friend,hp=friend.health,s=s}
       if i==1 then
@@ -107,6 +121,7 @@ local function check(t)
   end
   if t-storage.start==5500 then
     for _,q in ipairs(storage.check) do assert(q.done) end
+    assert(not storage.check[3].s.eclipse_end)
     assert(settings.global["sr-effects"].value==script.test_arg)
     log("CHECK PASS "..settings.global["sr-effects"].value)
     script.finish_test(true)

@@ -3,7 +3,7 @@ import numpy as np, os
 from pathlib import Path
 src=Path(__file__).resolve().parent
 raw=Path(os.environ.get("RAW","/tmp/raw"))
-out=src.parent/'space-revolution_0.0.5/graphics'
+out=src.parent/'space-revolution_0.0.6/graphics'
 out.mkdir(exist_ok=True,parents=True)
 rng=np.random.default_rng(21028)
 def mask(alpha,rgb):
@@ -36,6 +36,11 @@ for i,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
   p=p.crop((0,(p.height-n)//2,n,(p.height-n)//2+n))
   p=p.filter(ImageFilter.GaussianBlur(.68))
   sh=shadow(p,n/116,n//38,n//34)
+  # Feather only the cast shadow where it approaches the sprite boundary.
+  if sh.getchannel("A").getbbox()[3]==n:
+   opacity=np.array(sh.getchannel("A"))
+   opacity[-14:]=(opacity[-14:]*np.linspace(1,0,14)[:,None]).astype("uint8")
+   sh.putalpha(Image.fromarray(opacity))
   sh.alpha_composite(p)
   save(sh,name+'-barrel-'+str(j))
   a=lum(p,i)

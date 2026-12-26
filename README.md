@@ -1,16 +1,14 @@
-# Space Revolution 0.0.5 · Weapons of Annihilation
+# Space Revolution 0.0.6 · Weapons of Annihilation
 
-Keep space-revolution_0.0.5.zip intact in your Factorio mods folder. Use Factorio 2.1 with Space Age enabled. Back up existing worlds before upgrading. Everyone in a multiplayer session needs the same version.
+Keep space-revolution_0.0.6.zip intact in your Factorio mods folder. Use Factorio 2.1 with Space Age enabled. Back up existing worlds before upgrading. Everyone in a multiplayer session needs the same version.
 
-### Manual gunnery
+### Mass Destruction · Eclipse
 
-Open a cannon panel and choose **Take manual control**. Remote view locks to the cannon. Your character stays in the world. One gunner can operate a cannon at a time.
+All three guns target automatically. Version 0.0.6 removes manual operation and releases old camera locks during upgrade.
 
-* **Alt+G** sets the bearing through your cursor. Use it again to steer during a shot or to cancel a pending shot before charging starts.
-* **Ctrl+G** aims and requests a full-range shot. The cannon waits for alignment and energy. During a charge or beam this changes course. During recovery it only turns the cannon.
-* **Ctrl+Shift+G** or **Exit** returns control to automatic targeting. A committed shot finishes. The gold guide shows your requested direction and the colored guide shows the barrel direction.
+Only Mass Destruction changes the atmosphere. Over its 20-second charge, ash blows across the surface and a black core forms inside a belt of falling sparks. Forked bolts converge on the muzzle. On discharge, concentric shocks race outward, lightning branches from the beam and an incandescent column rises at its endpoint. After the beam shuts down, the red haze fades over ten seconds and the scorched path smolders.
 
-Change these bindings in Settings → Controls. Aiming close to the cannon still fires to maximum range.
+The darkening applies to players viewing the same surface. It leaves time, solar output, weather and enemy activity unchanged. Several cannons share the strongest eclipse instead of stacking darkness. Expect intense moving light and a heavy rendering load, especially on ULTRA. LOW reduces the number of electrical branches and refresh rate.
 
 ### Cannon controls
 
@@ -26,9 +24,9 @@ Research Age of Steel, then unlock the three weapons in order. Hover over a cann
 
 | Cannon | Footprint | Range | Width | Laser DPS | Charge | Beam | Recovery | Stored energy | Input |
 |---|---|---|---|---|---|---|---|---|---|
-| Thunderhawk | 5×5 | 80 | 4 | 5,000 | 1.5 s | 3 s | 8 s | 150 MJ | 50 MW |
-| Point Breaker | 9×9 | 160 | 8 | 30,000 | 2.5 s | 5 s | 12 s | 1.25 GJ | 250 MW |
-| Mass Destruction | 15×15 | 400 | 14 | 250,000 | 20 s | 19 s | 45 s | 38 GJ | 2 GW |
+| Thunderhawk | 5×5 | 96 | 5 | 5,000 | 1.5 s | 3 s | 8 s | 150 MJ | 50 MW |
+| Point Breaker | 9×9 | 224 | 10 | 30,000 | 2.5 s | 5 s | 12 s | 1.25 GJ | 250 MW |
+| Mass Destruction | 15×15 | 512 | 22 | 250,000 | 20 s | 19 s | 45 s | 38 GJ | 2 GW |
 
 Place each cannon within electric pole coverage. A cannon reserves the entire shot once aligned and powered. It follows its target, reacquires if needed and completes the discharge even if the target disappears. The cycle times above exclude initial power storage, target acquisition and aiming. Damage is sampled ten times per second along the full ground path. Mass Destruction traverses at 9.9°/s and sweeps at 2.772°/s during fire.
 
@@ -40,8 +38,8 @@ Choose **Settings → Mod settings → Map → Cannon visual effects**. LOW redu
 
 ### Building from source
 
-Zip the versioned folder with its name intact. From the repository root run `zip -qr space-revolution_0.0.5.zip space-revolution_0.0.5`. The folder contains the complete playable mod. Blender 4.3 can rebuild the models with `blender -b -P tools/model.py`, followed by `python tools/pack.py`. The two audio generators use Python, NumPy, SciPy and FFmpeg. Run `python tools/sustain.py` to regenerate the 19 overlapping firing cues from the unmodified original.
+Zip the versioned folder with its name intact. From the repository root run `zip -qr space-revolution_0.0.6.zip space-revolution_0.0.6`. The folder contains the complete playable mod. Blender 4.3 can rebuild the models with `blender -b -P tools/model.py`, followed by `python tools/pack.py`. The two audio generators use Python, NumPy, SciPy and FFmpeg. Run `python tools/sustain.py` to regenerate the 19 overlapping firing cues from the unmodified original.
 
 For the external Factorio headless test, install the ZIP and copy tools/release-test.lua to scenarios/release/control.lua. Run `factorio --test-scenario release --test-ticks 3300`. For the internal test, append tools/integration.lua to control.lua in a disposable unpacked copy only. Provide an empty scenarios/check/control.lua and run `factorio --test-scenario check --test-ticks 5600 --test-arg ULTRA`. Repeat with HIGH and LOW.
 
-For the manual control test, append tools/manual-test.lua instead of tools/integration.lua and use the same check scenario with --test-ticks 1350. It exercises camera lock, aim-only hold, manual fire, steering, exit, obstacle clearance, placement protection and the width and range boundaries.
+The Blender source scenes and rendered previews are in tools. Run `python tools/preview.py` after packing to regenerate the comparison image. The integration harness also simulates a player upgrading while a legacy camera is locked.

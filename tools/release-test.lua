@@ -13,7 +13,7 @@ script.on_init(function()
   end
   storage.tests={}
   for i,name in ipairs({"sr-thunderhawk","sr-point-breaker","sr-mass-destruction"}) do
-    local x=(i-2)*192
+    local x=(i-2)*268
     local g=build(name,x,10)
     local offset=({4,6,9})[i]
     build("substation",x+offset,10)

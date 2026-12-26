@@ -17,7 +17,7 @@ for tier,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
  S.view_settings.view_transform='AgX'
  S.view_settings.look='AgX - Medium High Contrast'
  S.world=b.data.worlds.new('Skylight')
- S.world.color=(.43,.50,.62)
+ S.world.color=(.31,.35,.4)
  def aim(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
  b.ops.object.camera_add(location=(0,-14,21))
  cam=S.camera=b.context.object
@@ -31,13 +31,24 @@ for tier,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
   f=m.node_tree.nodes.get('Principled BSDF').inputs
   f['Base Color'].default_value=(*c,1);f['Metallic'].default_value=metal;f['Roughness'].default_value=.36
   f['Emission Color'].default_value=(*c,1);f['Emission Strength'].default_value=emit
+  if label in ('Plate','Gunmetal','Markings','Nickel'):
+   nodes=m.node_tree.nodes;link=m.node_tree.links.new
+   noise=nodes.new("ShaderNodeTexNoise");noise.location=(-680,300)
+   noise.inputs["Scale"].default_value=32
+   noise.inputs["Detail"].default_value=5
+   ramp=nodes.new('ShaderNodeValToRGB');ramp.location=(-425,300)
+   lo,hi=ramp.color_ramp.elements
+   lo.position=.31;hi.position=.7
+   lo.color=(.026,.014,.009,1);hi.color=(*(v*1.46 for v in c),1)
+   link(noise.outputs[0],ramp.inputs[0]);link(ramp.outputs[0],f['Base Color'])
+   link(noise.outputs[0],f['Roughness'])
   return m
  dark=mat('Gunmetal',(.046,.058,.073));black=mat('Ceramic',(.009,.013,.02),.22)
- steel=mat('Nickel',(.41,.46,.5));bolt=mat('Chrome',(.69,.71,.65))
- armor=mat('Plate',[(.27,.32,.33),(.42,.41,.36),(.18,.23,.19)][tier],.32)
- paint=mat('Markings',[(.92,.32,.023),(.72,.14,.045),(.91,.51,.06)][tier],.25)
- brass=mat('Heat sink',(.45,.18,.075))
- glow=mat('Field',[(.003,.51,1),(.48,.033,1),(1,.018,.003)][tier],.05,4)
+ steel=mat('Nickel',(.23,.235,.22));bolt=mat('Chrome',(.69,.71,.65))
+ armor=mat('Plate',[(.142,.137,.103),(.125,.136,.14),(.083,.078,.074)][tier],.32)
+ paint=mat('Markings',[(.63,.26,.018),(.54,.185,.032),(.51,.057,.019)][tier],.25)
+ brass=mat('Heat sink',(.29,.102,.036))
+ glow=mat('Field',[(.003,.51,1),(.48,.033,1),(1,.018,.003)][tier],.05,2.8)
  def build(label):
   global V,F,I,mats
   V=[];F=[];I=[];mats=[]
@@ -87,6 +98,11 @@ for tier,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
   for x in [-4,4]:
    for y in [-4,4]:
     for z,r,h,m in [(.7,1,1.4,dark),(1.5,.9,.4,armor),(1.8,.76,.22,steel),(2,.66,.26,black),(2.2,.55,.14,paint),(2.33,.39,.19,dark),(2.47,.23,.1,glow)]:disc(x,y,z,r,h,m,8)
+ for j in range(12):
+  a=(j+.5)*pi/6
+  for r,h,m in [(4.6,.48,dark),(4.6,.26,brass)]:
+   part(r*cos(a),r*sin(a),.97+(m==brass)*.28,.54,.85,h,m,a)
+  disc(4.6*cos(a),4.6*sin(a),1.44,.16,.24,bolt,6)
  base=finish('Foundation')
  build('rotor')
  Z=3.15
@@ -117,8 +133,8 @@ for tier,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
  for side in [-1,1]:
   for j in range(6):disc(side*1.06,-3+j*.53,Z+1.37,.084,.13,bolt,6)
  # Split accelerator rails on tier II, concentric containment rings on III
- for x in ([-.86,.86] if tier==1 else [0]):
-  r=[.73,.54,1.13][tier]
+ for x in ([-1.17,1.17] if tier==1 else [0]):
+  r=[1.03,.82,1.67][tier]
   tube(x,3.22,Z,r,6.67,black,32)
   for j in range(12):
    y=.42+j*.414
@@ -131,11 +147,48 @@ for tier,name in enumerate(['thunderhawk','point-breaker','mass-destruction']):
  if tier==2:
   for side in [-1,1]:
    for j in range(3):
-    part(side*1.87,1.42+j*1.69,Z,.62,1.54,1.55,armor)
-    part(side*1.87,1.42+j*1.69,Z+.81,.36,1.24,.152,paint)
+    part(side*2.46,1.42+j*1.69,Z,.62,1.54,2.0,armor)
+    part(side*2.46,1.42+j*1.69,Z+1.03,.36,1.24,.152,paint)
  if tier==0:
   part(0,.4,Z+.84,2.69,1.39,.69,paint)
   for x in [-.8,0,.8]:disc(x,.4,Z+1.22,.195,.132,steel,8)
+ # Armored breech, external recuperators and segmented flash suppressor
+ for side in [-1,1]:
+  X=side*[1.55,2.24,2.94][tier]
+  tube(X,2.76,Z,.27,4.44,dark)
+  tube(X,3.86,Z,.19,3.16,steel)
+  for k in range(6):tube(X,1.36+.36*k,Z,.34,.21,brass if k%3 else steel)
+  tube(X,5.16,Z,.36,.36,armor)
+  for j in range(4):
+   part(side*1.63,-3.44+j*.36,Z+1.43,.55,.18,.1,paint,-side*.42)
+  for j in range(2+tier):
+   Y=-2.95+j*.86;X=side*(2.88+tier*.49)
+   part(X,Y,Z+.28,.82,.78,1.94,armor,side*.1)
+   part(X,Y,Z+1.26,.67,.57,.12,black)
+   for k in range(3):part(X,Y-.17+k*.17,Z+1.36,.46,.063,.08,steel)
+   disc(X+side*.31,Y,Z+1.27,.095,.16,bolt,6)
+ for x in ([-1.17,1.17] if tier==1 else [0]):
+  r=[1.03,.82,1.67][tier]
+  for j in range(12):
+   a=j*pi/6;X=x+r*1.14*cos(a);z=Z+r*1.14*sin(a)
+   tube(X,5.86,z,r*.176,1.18,dark,8)
+   tube(X,6.41,z,r*.141,.19,brass if j%3 else paint,8)
+   tube(X,6.54,z,r*.072,.12,bolt,6)
+  for j in range(5):
+   y=.88+j*.96
+   part(x,y,Z+r*1.23,1.05*r,.56,.26,armor)
+   for side in (-1,1):disc(x+side*.38*r,y,Z+r*1.23+.16,.085,.11,bolt,6)
+ if tier==2:
+  for side in (-1,1):
+   for j in range(4):
+    x=side*(2.95+.16*j);y=.32+1.18*j
+    part(x,y,Z+.32,1.04,1.11,2.56,armor,side*.14)
+    part(x,y,Z+1.61,.85,.94,.17,dark)
+    for k in range(5):part(x,y-.32+.16*k,Z+1.72,.57,.086,.11,glow if k==2 else brass)
+    tube(x, y+.55,Z,.25,.36,steel)
+  for j in range(3):
+   part(0,-2.88+j*.95,Z+1.62,2.95,.61,.34,dark)
+   part(0,-2.88+j*.95,Z+1.83,1.96,.18,.14,glow)
  gun=finish('Azimuth assembly')
  def render(label,size):
   S.render.resolution_x=S.render.resolution_y=size

@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 import numpy as np
-folder=Path(__file__).resolve().parent.parent/'space-revolution_0.0.5'/'sound'
+folder=Path(__file__).resolve().parent.parent/'space-revolution_0.0.6'/'sound'
 rate=44100
 pcm=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(folder/'mass-destruction-fire.ogg'),'-ac','1','-ar',str(rate),'-f','f32le','-']),'<f4')
 assert len(pcm)==19*rate
